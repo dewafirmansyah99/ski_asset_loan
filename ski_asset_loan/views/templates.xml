@@ -1,0 +1,89 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Laporan PDF: Bukti Peminjaman Aset -->
+    <record id="action_report_ski_asset_loan" model="ir.actions.report">
+        <field name="name">Bukti Peminjaman</field>
+        <field name="model">ski.asset.loan</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">ski_asset_loan.report_asset_loan</field>
+        <field name="report_file">ski_asset_loan.report_asset_loan</field>
+        <field name="print_report_name">'Bukti Peminjaman - %s' % object.name.replace('/', '-')</field>
+        <field name="binding_model_id" ref="model_ski_asset_loan"/>
+        <field name="binding_type">report</field>
+    </record>
+
+    <template id="report_asset_loan_document">
+        <t t-call="web.external_layout">
+            <t t-set="o" t-value="o.with_context(lang=o.user_id.lang or user.lang)"/>
+            <div class="page">
+                <h2 class="mb-4">Bukti Peminjaman Aset <span t-field="o.name"/></h2>
+                <table class="table table-sm table-borderless mb-4">
+                    <tr>
+                        <td class="w-25"><strong>Peminjam</strong></td>
+                        <td><span t-field="o.user_id"/></td>
+                        <td class="w-25"><strong>Status</strong></td>
+                        <td><span t-field="o.state"/></td>
+                    </tr>
+                    <tr>
+                        <td><strong>Tanggal Pinjam</strong></td>
+                        <td><span t-field="o.date_borrow"/></td>
+                        <td><strong>Batas Kembali</strong></td>
+                        <td><span t-field="o.date_due"/></td>
+                    </tr>
+                    <tr>
+                        <td><strong>Tanggal Kembali</strong></td>
+                        <td><span t-if="o.date_return" t-field="o.date_return"/><span t-else="">-</span></td>
+                        <td/><td/>
+                    </tr>
+                </table>
+
+                <table class="table table-sm o_main_table">
+                    <thead>
+                        <tr>
+                            <th>Kode</th>
+                            <th>Aset</th>
+                            <th>Kategori</th>
+                            <th class="text-end">Hari Terlambat</th>
+                            <th class="text-end">Denda</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><span t-field="o.asset_id.code"/></td>
+                            <td><span t-field="o.asset_id.name"/></td>
+                            <td><span t-field="o.asset_id.category_id"/></td>
+                            <td class="text-end"><span t-field="o.late_days"/></td>
+                            <td class="text-end"><span t-field="o.fine_amount"/></td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <div t-if="o.notes" class="mb-4">
+                    <strong>Keperluan:</strong>
+                    <p t-field="o.notes"/>
+                </div>
+
+                <div class="row mt-5 text-center">
+                    <div class="col-6">
+                        <p>Peminjam,</p>
+                        <br/><br/><br/>
+                        <p>( <span t-field="o.user_id"/> )</p>
+                    </div>
+                    <div class="col-6">
+                        <p>Administrator Aset,</p>
+                        <br/><br/><br/>
+                        <p>( ............................ )</p>
+                    </div>
+                </div>
+            </div>
+        </t>
+    </template>
+
+    <template id="report_asset_loan">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="o">
+                <t t-call="ski_asset_loan.report_asset_loan_document"/>
+            </t>
+        </t>
+    </template>
+</odoo>

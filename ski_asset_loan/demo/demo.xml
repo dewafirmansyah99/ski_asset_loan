@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Demo: denda dalam Rupiah (mata uang perusahaan) -->
+    <record id="base.IDR" model="res.currency"><field name="active" eval="True"/></record>
+    <record id="base.main_company" model="res.company"><field name="currency_id" ref="base.IDR"/></record>
+
+    <record id="base.user_demo" model="res.users">
+        <field name="group_ids" eval="[Command.link(ref('ski_asset_loan.group_ski_asset_user'))]"/>
+    </record>
+
+    <record id="category_laptop" model="ski.asset.category"><field name="name">Laptop</field></record>
+    <record id="category_projector" model="ski.asset.category"><field name="name">Proyektor</field></record>
+    <record id="category_camera" model="ski.asset.category"><field name="name">Kamera</field></record>
+    <record id="category_measure" model="ski.asset.category"><field name="name">Alat Ukur</field></record>
+
+    <record id="asset_laptop_1" model="ski.asset">
+        <field name="name">Laptop Lenovo ThinkPad E14</field>
+        <field name="code">AST-0001</field>
+        <field name="category_id" ref="category_laptop"/>
+        <field name="note">Lengkap dengan charger dan tas.</field>
+    </record>
+    <record id="asset_laptop_2" model="ski.asset">
+        <field name="name">Laptop Dell Latitude 5440</field>
+        <field name="code">AST-0002</field>
+        <field name="category_id" ref="category_laptop"/>
+    </record>
+    <record id="asset_projector_1" model="ski.asset">
+        <field name="name">Proyektor Epson EB-X51</field>
+        <field name="code">AST-0003</field>
+        <field name="category_id" ref="category_projector"/>
+    </record>
+    <record id="asset_camera_1" model="ski.asset">
+        <field name="name">Kamera Canon EOS M50</field>
+        <field name="code">AST-0004</field>
+        <field name="category_id" ref="category_camera"/>
+    </record>
+    <record id="asset_measure_1" model="ski.asset">
+        <field name="name">Meteran Laser Bosch GLM 50</field>
+        <field name="code">AST-0005</field>
+        <field name="category_id" ref="category_measure"/>
+    </record>
+
+    <record id="loan_demo_1" model="ski.asset.loan">
+        <field name="user_id" ref="base.user_demo"/>
+        <field name="asset_id" ref="asset_laptop_1"/>
+        <field name="date_borrow" eval="DateTime.today().strftime('%Y-%m-%d')"/>
+        <field name="date_due" eval="(DateTime.today() + relativedelta(days=3)).strftime('%Y-%m-%d')"/>
+        <field name="notes">Presentasi ke klien.</field>
+    </record>
+    <function model="ski.asset.loan" name="action_confirm" eval="[[ref('loan_demo_1')]]"/>
+
+    <record id="loan_demo_2" model="ski.asset.loan">
+        <field name="user_id" ref="base.user_demo"/>
+        <field name="asset_id" ref="asset_projector_1"/>
+        <field name="date_borrow" eval="(DateTime.today() - relativedelta(days=6)).strftime('%Y-%m-%d')"/>
+        <field name="date_due" eval="(DateTime.today() - relativedelta(days=2)).strftime('%Y-%m-%d')"/>
+        <field name="notes">Rapat divisi.</field>
+    </record>
+    <function model="ski.asset.loan" name="action_confirm" eval="[[ref('loan_demo_2')]]"/>
+
+    <record id="loan_demo_3" model="ski.asset.loan">
+        <field name="user_id" ref="base.user_admin"/>
+        <field name="asset_id" ref="asset_camera_1"/>
+        <field name="date_borrow" eval="DateTime.today().strftime('%Y-%m-%d')"/>
+        <field name="date_due" eval="(DateTime.today() + relativedelta(days=7)).strftime('%Y-%m-%d')"/>
+        <field name="notes">Dokumentasi acara kantor.</field>
+    </record>
+</odoo>
